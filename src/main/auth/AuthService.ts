@@ -83,13 +83,19 @@ export class AuthService {
         ['auth', 'status', '--json'],
         { env: this.envForAgent(), shell: claude.needsShell, timeout: 15_000 },
         (err, stdout) => {
-          if (err) return resolve({ mode, signedIn: false, detail: err.message })
+          // `claude auth status` končí kódem 1, když nikdo není přihlášený, ale JSON vypíše
+          // i tak. Chyba je proto jen to, z čeho žádný JSON nedostaneme.
+          let s: { loggedIn?: boolean; authMethod?: string; email?: string }
           try {
-            const s = JSON.parse(stdout) as { loggedIn?: boolean; authMethod?: string; email?: string }
-            resolve({ mode, signedIn: !!s.loggedIn, account: s.email, detail: s.authMethod })
+            s = JSON.parse(stdout)
           } catch {
-            resolve({ mode, signedIn: false, detail: 'Nečitelná odpověď z `claude auth status`' })
+            const detail = err ? err.message : 'Nečitelná odpověď z `claude auth status`'
+            return resolve({ mode, signedIn: false, detail })
           }
+          if (!s.loggedIn) {
+            return resolve({ mode, signedIn: false, detail: 'Přihlášení k účtu Claude neproběhlo. Zkus to znovu.' })
+          }
+          resolve({ mode, signedIn: true, account: s.email, detail: s.authMethod })
         }
       )
     })
@@ -101,12 +107,15 @@ export class AuthService {
     const claude = await resolveClaude()
     await new Promise<void>((resolve, reject) => {
       // Přihlášení může chtít vložit kód z prohlížeče, proto běží ve viditelném terminálu.
-      // TODO(windows): ověřit na reálném stroji, hlavně cesty s mezerami.
+      // Na Windows dostane konzolový proces spuštěný s `detached` vlastní okno konzole,
+      // takže není potřeba `cmd /c start` a jeho křehké uvozovky.
       const p =
         process.platform === 'win32'
-          ? spawn('cmd.exe', ['/c', 'start', '"Claude login"', '/wait', claude.file, 'auth', 'login', '--claudeai'], {
+          ? spawn(claude.file, ['auth', 'login', '--claudeai'], {
               env: this.envForAgent(),
-              windowsVerbatimArguments: false
+              shell: claude.needsShell,
+              detached: true,
+              windowsHide: false
             })
           : spawn(claude.file, ['auth', 'login', '--claudeai'], { env: this.envForAgent(), stdio: 'inherit' })
       p.on('error', reject)
