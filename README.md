@@ -18,7 +18,7 @@ Fáze 0: kostra aplikace. Funguje přihlášení (účet Claude nebo vlastní AP
 
 ```bash
 npm install
-npm run dev        # vývoj s hot reloadem
+npm run dev        # vývoj s hot reloadem (při prvním spuštění stáhne binárku Electronu)
 npm run typecheck
 npm run build
 npm run dist:win   # instalátor pro Windows (electron-builder)
