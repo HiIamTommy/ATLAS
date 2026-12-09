@@ -5,8 +5,11 @@
   "description": "ATLAS is a voice-first desktop companion powered by Claude that helps you learn and grow software development skills.",
   "main": "./out/main/index.js",
   "scripts": {
+    "ensure-electron": "node scripts/ensure-electron.cjs",
+    "predev": "npm run ensure-electron",
     "dev": "electron-vite dev",
     "build": "electron-vite build",
+    "prepreview": "npm run ensure-electron",
     "preview": "electron-vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
     "dist:win": "npm run build && electron-builder --win"
