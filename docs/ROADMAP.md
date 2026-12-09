@@ -17,9 +17,9 @@ Každá fáze končí něčím, co jde spustit a vyzkoušet.
 3. Tlačítko „Zrušit“, stav „přemýšlí“ podle událostí agenta, ukládání posledního projektu a relace.
 4. Jednotkové testy pro `parseStreamLine` a `SentenceSplitter` (Vitest).
 
-## Fáze 2 – hlas
+## Fáze 2 – hlas (body 1–4 hotové)
 
-1. `sherpa-onnx-node` v main procesu, skript na stažení modelů do `models/` (Whisper turbo/small, Piper `cs_CZ-jirka-medium`, Silero VAD).
+1. `sherpa-onnx-node` 1.13.x v main procesu (verze 2.x už nemá vestavěný espeak-ng, Piper by bez externího fonemizéru nemluvil), skript na stažení modelů do `models/` (Whisper turbo/small, Piper `cs_CZ-jirka-medium`, Silero VAD).
 2. Push-to-talk: PCM z rendereru → Whisper → agent.
 3. TTS po větách → přehrávání v rendereru → vlna z výstupu.
 4. Hands-free přes VAD, přerušení řečí (barge-in).

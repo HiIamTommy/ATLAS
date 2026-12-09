@@ -18,6 +18,10 @@ export default defineConfig({
         '@shared': resolve('src/shared')
       }
     },
-    plugins: [react()]
+    plugins: [react()],
+    build: {
+      // AudioWorklet nesmí být vložený jako data: URL, CSP povoluje skripty jen z 'self'.
+      assetsInlineLimit: (file: string) => (file.endsWith('.worklet.js') ? false : undefined)
+    }
   }
 })

@@ -13,6 +13,9 @@ interface AtlasState {
   voiceState: VoiceState
   projectDir: string | null
   items: WorkItem[]
+  /** Jsou stažené hlasové modely (Whisper, Piper, VAD)? */
+  voiceReady: boolean
+  setVoiceReady(r: boolean): void
   setAuth(a: AuthStatus): void
   setModel(m: ModelAlias): void
   setInputMode(m: InputMode): void
@@ -28,6 +31,8 @@ export const useAtlas = create<AtlasState>((set) => ({
   voiceState: 'idle',
   projectDir: null,
   items: [],
+  voiceReady: false,
+  setVoiceReady: (voiceReady) => set({ voiceReady }),
   setAuth: (auth) => set({ auth }),
   setModel: (model) => set({ model }),
   setInputMode: (inputMode) => set({ inputMode }),

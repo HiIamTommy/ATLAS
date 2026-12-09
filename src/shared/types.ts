@@ -37,3 +37,25 @@ export interface AgentRequest {
   projectDir: string
   model: ModelAlias
 }
+
+/** Připravenost lokálních hlasových modelů. */
+export interface VoiceStatus {
+  ready: boolean
+  /** Chybějící soubory v models/ (stáhne je `npm run models`). */
+  missing?: string[]
+}
+
+/** Události hlasového výstupu z main procesu. */
+export type VoiceEvent =
+  | { type: 'audio'; text: string; samples: Float32Array; sampleRate: number }
+  /** Všechny věty aktuální odpovědi jsou odeslané. */
+  | { type: 'end' }
+  | { type: 'error'; message: string }
+
+/** Výsledek jednoho kusu zvuku poslaného do detektoru řeči (hands-free). */
+export interface VadResult {
+  /** Uživatel právě mluví. */
+  speaking: boolean
+  /** Hotové úseky řeči, 16 kHz mono. */
+  segments: Float32Array[]
+}

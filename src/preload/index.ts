@@ -1,6 +1,6 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import { IPC, type AtlasApi } from '@shared/ipc'
-import type { AgentEvent } from '@shared/types'
+import type { AgentEvent, VoiceEvent } from '@shared/types'
 
 const api: AtlasApi = {
   auth: {
@@ -20,6 +20,18 @@ const api: AtlasApi = {
   },
   project: {
     open: () => ipcRenderer.invoke(IPC.projectOpen)
+  },
+  voice: {
+    status: () => ipcRenderer.invoke(IPC.voiceStatus),
+    transcribe: (audio) => ipcRenderer.invoke(IPC.voiceTranscribe, audio),
+    vadPush: (chunk) => ipcRenderer.invoke(IPC.voiceVadPush, chunk),
+    vadReset: () => ipcRenderer.invoke(IPC.voiceVadReset),
+    stopSpeaking: () => ipcRenderer.invoke(IPC.voiceStopSpeaking),
+    onEvent: (cb) => {
+      const listener = (_e: unknown, ev: VoiceEvent) => cb(ev)
+      ipcRenderer.on(IPC.voiceEvent, listener)
+      return () => ipcRenderer.removeListener(IPC.voiceEvent, listener)
+    }
   }
 }
 

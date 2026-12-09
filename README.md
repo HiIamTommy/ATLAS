@@ -18,6 +18,7 @@ Fáze 0: kostra aplikace. Funguje přihlášení (účet Claude nebo vlastní AP
 
 ```bash
 npm install
+npm run models     # jednorázově stáhne hlasové modely do models/ (~700 MB)
 npm run dev        # vývoj s hot reloadem (při prvním spuštění stáhne binárku Electronu)
 npm run typecheck
 npm run build

@@ -6,6 +6,7 @@ import { AuthService } from './auth/AuthService'
 import { ClaudeCodeCliBackend } from './agent/ClaudeCodeCliBackend'
 import { writeTutorPromptFile } from './agent/tutorPrompt'
 import { LearnerStore } from './learner/LearnerStore'
+import { VoiceService } from './voice/VoiceService'
 
 function createWindow(): BrowserWindow {
   const win = new BrowserWindow({
@@ -31,6 +32,8 @@ app.whenReady().then(() => {
   const learner = new LearnerStore()
   const agent = new ClaudeCodeCliBackend(auth, () => writeTutorPromptFile(learner.summary()))
   const win = createWindow()
+  const voice = new VoiceService((e) => win.webContents.send(IPC.voiceEvent, e))
+  voice.warmUp()
 
   ipcMain.handle(IPC.authStatus, () => auth.status())
   ipcMain.handle(IPC.authLogin, () => auth.login())
@@ -40,9 +43,19 @@ app.whenReady().then(() => {
   ipcMain.handle(IPC.agentSend, async (_e, req: AgentRequest) => {
     const status = await auth.status()
     if (!status.signedIn) throw new Error('Nejdřív se přihlas účtem Claude nebo vlastním API klíčem.')
-    await agent.send(req, (event) => win.webContents.send(IPC.agentEvent, event))
+    voice.stopSpeaking()
+    await agent.send(req, (event) => {
+      win.webContents.send(IPC.agentEvent, event)
+      voice.onAgentEvent(event)
+    })
   })
   ipcMain.handle(IPC.agentCancel, () => agent.cancel())
+
+  ipcMain.handle(IPC.voiceStatus, () => voice.status())
+  ipcMain.handle(IPC.voiceTranscribe, (_e, audio: Float32Array) => voice.transcribe(audio))
+  ipcMain.handle(IPC.voiceVadPush, (_e, chunk: Float32Array) => voice.vadPush(chunk))
+  ipcMain.handle(IPC.voiceVadReset, () => voice.vadReset())
+  ipcMain.handle(IPC.voiceStopSpeaking, () => voice.stopSpeaking())
 
   ipcMain.handle(IPC.projectOpen, async () => {
     const r = await dialog.showOpenDialog(win, { properties: ['openDirectory'], title: 'Otevřít projekt' })

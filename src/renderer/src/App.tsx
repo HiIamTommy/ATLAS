@@ -13,7 +13,8 @@ export function App() {
       if (e.type === 'text') addItem({ kind: 'text', text: e.text })
       if (e.type === 'tool') addItem({ kind: 'tool', text: `${e.name}: ${e.summary}` })
       if (e.type === 'error') addItem({ kind: 'error', text: e.message })
-      if (e.type === 'done') setVoiceState('idle')
+      // S hlasem přepne stav na „připraven“ až dohraná odpověď (VoicePanel).
+      if (e.type === 'done' && !useAtlas.getState().voiceReady) setVoiceState('idle')
     })
   }, [setAuth, addItem, setVoiceState])
 
